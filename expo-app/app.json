@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "scheme": "maptrix",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": true,
+    
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.maptrix.navigation",
@@ -29,7 +29,8 @@
         {
           "locationWhenInUsePermission": "Allow MAPTRIX to access your GNSS location for live tracking and emergency SOS."
         }
-      ]
+      ],
+      "expo-font"
     ]
   }
 }
