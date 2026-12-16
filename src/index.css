@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-primary: #00687B;
+  --color-on-primary: #FFFFFF;
+  --color-primary-container: #007C92;
+  --color-on-primary-container: #FFFFFF;
+  --color-secondary: #1D4ED8;
+  --color-on-secondary: #FFFFFF;
+  --color-secondary-container: #DBEAFE;
+  --color-on-secondary-container: #1E3A8A;
+  --color-tertiary: #9A5B00;
+  --color-on-tertiary: #FFFFFF;
+  --color-tertiary-container: #FEF3C7;
+  --color-on-tertiary-container: #78350F;
+  --color-error: #C62828;
+  --color-on-error: #FFFFFF;
+  --color-error-container: #FEE2E2;
+  --color-on-error-container: #7F1D1D;
+  --color-error-bright: #DC2626;
+  --color-on-error-bright: #FFFFFF;
+  --color-background: #F5F7FB;
+  --color-on-background: #0F172A;
+  --color-surface: #F5F7FB;
+  --color-surface-dim: #E9EEF6;
+  --color-surface-bright: #E2E8F0;
+  --color-surface-container-lowest: #E9EEF6;
+  --color-surface-container-low: #FFFFFF;
+  --color-surface-container: #FFFFFF;
+  --color-surface-container-high: #EBF0F7;
+  --color-surface-container-highest: #DCE4F0;
+  --color-on-surface: #0F172A;
+  --color-surface-variant: #E2E8F0;
+  --color-on-surface-variant: #475569;
+  --color-outline: #64748B;
+  --color-outline-variant: #CBD5E1;
+  --color-inverse-surface: #0F172A;
+  --color-inverse-on-surface: #F8FAFC;
+  --color-inverse-primary: #00D8FF;
+  --color-gps: #15803D;
+  --color-on-gps: #FFFFFF;
+  --color-gps-container: #DCFCE7;
+  --color-on-gps-container: #14532D;
+  --color-dead-reckoning: #C2410C;
+  --color-on-dead-reckoning: #FFFFFF;
+  --color-dead-reckoning-container: #FFEDD5;
+  --color-on-dead-reckoning-container: #7C2D12;
+  --color-fusion: #1D4ED8;
+  --color-on-fusion: #FFFFFF;
+  --color-fusion-container: #DBEAFE;
+  --color-on-fusion-container: #1E3A8A;
+
+  --font-display: "Space Grotesk", sans-serif;
+  --font-headline: "Space Grotesk", sans-serif;
+  --font-title: "Space Grotesk", sans-serif;
+  --font-body: "Ubuntu", sans-serif;
+  --font-label: "Ubuntu", sans-serif;
+  --font-mono: "Space Mono", monospace;
+
+  --spacing-page-margin: 16px;
+}
+
+.dark {
+  --color-primary: #AEECFF;
+  --color-on-primary: #003641;
+  --color-primary-container: #00D8FF;
+  --color-on-primary-container: #005A6C;
+  --color-secondary: #B6C4FF;
+  --color-on-secondary: #05297A;
+  --color-secondary-container: #264191;
+  --color-on-secondary-container: #9DB2FF;
+  --color-tertiary: #FFDDA7;
+  --color-on-tertiary: #422D00;
+  --color-tertiary-container: #FEBA29;
+  --color-on-tertiary-container: #6D4C00;
+  --color-error: #FFB3AD;
+  --color-on-error: #68000A;
+  --color-error-container: #930013;
+  --color-on-error-container: #FFDAD7;
+  --color-error-bright: #DD3739;
+  --color-on-error-bright: #060606;
+  --color-background: #0C1322;
+  --color-on-background: #DCE2F8;
+  --color-surface: #0C1322;
+  --color-surface-dim: #0C1322;
+  --color-surface-bright: #32394A;
+  --color-surface-container-lowest: #070E1D;
+  --color-surface-container-low: #151B2B;
+  --color-surface-container: #191F2F;
+  --color-surface-container-high: #232A3A;
+  --color-surface-container-highest: #2E3545;
+  --color-on-surface: #DCE2F8;
+  --color-surface-variant: #3C494D;
+  --color-on-surface-variant: #BBC9CE;
+  --color-outline: #859398;
+  --color-outline-variant: #3C494D;
+  --color-inverse-surface: #DCE2F8;
+  --color-inverse-on-surface: #293041;
+  --color-inverse-primary: #00687B;
+  --color-gps: #4AE176;
+  --color-on-gps: #003915;
+  --color-gps-container: #005321;
+  --color-on-gps-container: #6BFF8F;
+  --color-dead-reckoning: #FFB690;
+  --color-on-dead-reckoning: #552100;
+  --color-dead-reckoning-container: #783200;
+  --color-on-dead-reckoning-container: #FFDBCA;
+  --color-fusion: #ADC6FF;
+  --color-on-fusion: #002E6A;
+  --color-fusion-container: #004395;
+  --color-on-fusion-container: #D8E2FF;
+}
+
+@utility text-display-lg {
+  font-size: 44px;
+  line-height: 48px;
+  letter-spacing: -0.5px;
+  font-weight: 700;
+}
+
+@utility text-display-lg-mobile {
+  font-size: 32px;
+  line-height: 36px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}
+
+@utility text-headline-lg {
+  font-size: 36px;
+  line-height: 42px;
+  letter-spacing: -0.25px;
+  font-weight: 700;
+}
+
+@utility text-headline-lg-mobile {
+  font-size: 24px;
+  line-height: 30px;
+  letter-spacing: -0.2px;
+  font-weight: 700;
+}
+
+@utility text-headline-md {
+  font-size: 20px;
+  line-height: 26px;
+  letter-spacing: -0.1px;
+  font-weight: 600;
+}
+
+@utility text-title-lg {
+  font-size: 18px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+
+@utility text-title-md {
+  font-size: 16px;
+  line-height: 22px;
+  letter-spacing: 0px;
+  font-weight: 600;
+}
+
+@utility text-body-lg {
+  font-size: 16px;
+  line-height: 24px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+@utility text-body-md {
+  font-size: 14px;
+  line-height: 20px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+@utility text-label-lg {
+  font-size: 14px;
+  line-height: 18px;
+  letter-spacing: 0.2px;
+  font-weight: 600;
+}
+
+@utility text-label-md {
+  font-size: 12px;
+  line-height: 16px;
+  letter-spacing: 0.3px;
+  font-weight: 600;
+}
+
+@utility text-label-sm {
+  font-size: 11px;
+  line-height: 14px;
+  letter-spacing: 0.4px;
+  font-weight: 500;
+}
+
+@utility text-mono-md {
+  font-size: 13px;
+  line-height: 18px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+@utility text-mono-sm {
+  font-size: 11px;
+  line-height: 16px;
+  letter-spacing: 0px;
+  font-weight: 400;
+}
+
+.material-symbols-outlined {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  line-height: 1 !important;
+  box-sizing: content-box;
+  overflow: hidden;
+  white-space: nowrap;
+  direction: ltr;
+  vertical-align: middle;
+}
+
+html, body {
+  font-family: "Ubuntu", sans-serif;
+  background-color: var(--color-surface-container-lowest);
+  color: var(--color-on-surface);
+}

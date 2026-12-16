@@ -1,0 +1,2 @@
+Make this real and fully functional with proper transitions
+ You can hotlink images from the html
