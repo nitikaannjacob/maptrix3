@@ -1,0 +1,35 @@
+{
+  "expo": {
+    "name": "MAPTRIX",
+    "slug": "maptrix",
+    "version": "2.4.0",
+    "orientation": "portrait",
+    "scheme": "maptrix",
+    "userInterfaceStyle": "automatic",
+    "newArchEnabled": true,
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.maptrix.navigation",
+      "infoPlist": {
+        "NSLocationWhenInUseUsageDescription": "MAPTRIX uses GPS/GNSS coordinates for live navigation and last-known fix logging.",
+        "NSMotionUsageDescription": "MAPTRIX uses accelerometer and gyroscope telemetry for inertial dead reckoning inside tunnels."
+      }
+    },
+    "android": {
+      "package": "com.maptrix.navigation",
+      "permissions": [
+        "ACCESS_COARSE_LOCATION",
+        "ACCESS_FINE_LOCATION",
+        "ACTIVITY_RECOGNITION"
+      ]
+    },
+    "plugins": [
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Allow MAPTRIX to access your GNSS location for live tracking and emergency SOS."
+        }
+      ]
+    ]
+  }
+}
