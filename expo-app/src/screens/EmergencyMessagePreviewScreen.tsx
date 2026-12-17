@@ -1,3 +1,4 @@
+
 import React, { useState } from 'react';
 import {
   Linking,
@@ -12,7 +13,12 @@ import {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import * as Clipboard from 'expo-clipboard';
 import * as SMS from 'expo-sms';
-import { formatCompass, formatCoord, useMaptrix } from '../context/MaptrixContext';
+
+import {
+  formatCompass,
+  formatCoord,
+  useMaptrix,
+} from '../context/MaptrixContext';
 import { MONO_FONT } from '../theme/colors';
 import { Avatar } from '../components/Avatar';
 import { MaterialIcon } from '../components/MaterialIcon';
@@ -25,33 +31,53 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
     colors,
     navigate,
     goBack,
-    setRole,
     dispatchSosAlert,
     showToast,
     formatUncertainty,
   } = useMaptrix();
 
   const insets = useSafeAreaInsets();
+
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);
+  const [sending, setSending] = useState(false);
 
   const isDr = telemetry.mode === 'dead-reckoning';
-  const estPos = isDr ? telemetry.currentPos : telemetry.lastKnownGps;
+
+  const estPos = isDr
+    ? telemetry.currentPos
+    : telemetry.lastKnownGps;
+
   const uncertaintyStr = formatUncertainty(
-    isDr ? telemetry.drUncertaintyMeters : telemetry.gpsAccuracyMeters
+    isDr
+      ? telemetry.drUncertaintyMeters
+      : telemetry.gpsAccuracyMeters
   );
-  const mapsUrl = `https://maps.google.com/?q=${estPos.lat.toFixed(4)},${estPos.lng.toFixed(4)}`;
+
+  const mapsUrl = `https://maps.google.com/?q=${estPos.lat.toFixed(6)},${estPos.lng.toFixed(6)}`;
 
   const smsLines = [
     'SOS – Vehicle Breakdown',
     `Driver: ${driver.name} (${driver.plateNumber})`,
-    `Last Reliable GPS: ${formatCoord(telemetry.lastKnownGps.lat, telemetry.lastKnownGps.lng)}`,
-    `Est. Current Location: ${formatCoord(estPos.lat, estPos.lng)}`,
+    `Last Reliable GPS: ${formatCoord(
+      telemetry.lastKnownGps.lat,
+      telemetry.lastKnownGps.lng
+    )}`,
+    `Est. Current Location: ${formatCoord(
+      estPos.lat,
+      estPos.lng
+    )}`,
     `Last GPS Fix Time: ${telemetry.lastGpsFixTime}`,
     ...(emergencyContact.includeUncertaintyRadius
-      ? [`Est. Uncertainty: ${uncertaintyStr} (${isDr ? 'Dead Reckoning' : 'GNSS Lock'})`]
+      ? [
+          `Est. Uncertainty: ${uncertaintyStr} (${
+            isDr ? 'Dead Reckoning' : 'GNSS Lock'
+          })`,
+        ]
       : []),
-    `Direction of Travel: ${formatCompass(telemetry.headingDeg)}`,
+    `Direction of Travel: ${formatCompass(
+      telemetry.headingDeg
+    )}`,
     ...(note.trim() ? [`Note: ${note.trim()}`] : []),
     mapsUrl,
   ];
@@ -59,40 +85,71 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
   const handleCopySms = async () => {
     try {
       await Clipboard.setStringAsync(smsLines.join('\n'));
+
       setCopied(true);
       showToast('SMS payload copied to clipboard');
+
       setTimeout(() => setCopied(false), 2000);
     } catch {
-      showToast('SMS draft ready to send');
+      showToast('Unable to copy SMS payload');
     }
   };
 
   const handleSendSos = async () => {
-    const body = smsLines.join('\n');
-    const phone = emergencyContact.phone.replace(/\s+/g, '');
+    if (sending) return;
 
-    // Trigger native SMS composer when available on device
+    setSending(true);
+
     try {
-      const available = await SMS.isAvailableAsync();
-      if (available) {
-        await SMS.sendSMSAsync([phone], body);
-      } else {
-        const sep = Platform.OS === 'ios' ? '&' : '?';
-        const smsUrl = `sms:${phone}${sep}body=${encodeURIComponent(body)}`;
-        await Linking.openURL(smsUrl).catch(() => {});
-      }
-    } catch {
-      // Fall through cleanly on simulators/web
-    }
+      const body = smsLines.join('\n');
+      const phone = emergencyContact.phone.replace(/\s+/g, '');
 
-    const alert = dispatchSosAlert(note.trim() || undefined);
-    setRole('receiver');
-    showToast(`Emergency Alert #${alert.id} dispatched to ${emergencyContact.name}`);
-    navigate('receiver-dashboard', { direction: 'forward' });
+      try {
+        const available = await SMS.isAvailableAsync();
+
+        if (available) {
+          await SMS.sendSMSAsync([phone], body);
+        } else {
+          const separator =
+            Platform.OS === 'ios' ? '&' : '?';
+
+          const smsUrl = `sms:${phone}${separator}body=${encodeURIComponent(
+            body
+          )}`;
+
+          await Linking.openURL(smsUrl);
+        }
+      } catch {
+        showToast(
+          'SMS composer could not be opened. Creating local alert.'
+        );
+      }
+
+      // Create the SOS alert without changing the user's role.
+      const alert = dispatchSosAlert(
+        note.trim() || undefined
+      );
+
+      showToast(
+        `Emergency Alert #${alert.id} created for ${emergencyContact.name}`
+      );
+
+      // Keep the user in Driver mode.
+      navigate('driver-dashboard', {
+        direction: 'forward',
+      });
+    } finally {
+      setSending(false);
+    }
   };
 
   return (
-    <View style={[styles.root, { backgroundColor: colors.surface }]}>
+    <View
+      style={[
+        styles.root,
+        { backgroundColor: colors.surface },
+      ]}
+    >
       <ScrollView
         contentContainerStyle={[
           styles.scrollContent,
@@ -103,7 +160,7 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        {/* Contextual Header */}
+        {/* Header */}
         <View style={styles.header}>
           <Pressable
             onPress={() => goBack('sos-confirm')}
@@ -116,23 +173,42 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
               },
             ]}
           >
-            <MaterialIcon name="arrow_back" size={22} color={colors.onSurface} />
+            <MaterialIcon
+              name="arrow_back"
+              size={22}
+              color={colors.onSurface}
+            />
           </Pressable>
+
           <View style={styles.headerTitleWrap}>
-            <Text style={[styles.headerTitle, { color: colors.onSurface }]}>
+            <Text
+              style={[
+                styles.headerTitle,
+                { color: colors.onSurface },
+              ]}
+            >
               Emergency SMS Preview
             </Text>
-            <Text style={[styles.headerSub, { color: colors.onSurfaceVariant }]}>
+
+            <Text
+              style={[
+                styles.headerSub,
+                { color: colors.onSurfaceVariant },
+              ]}
+            >
               Review before sending via phone SMS
             </Text>
           </View>
         </View>
 
-        {/* Recipient Pill */}
+        {/* Recipient */}
         <View
           style={[
             styles.recipientCard,
-            { backgroundColor: colors.surfaceContainer, borderColor: colors.outlineVariant },
+            {
+              backgroundColor: colors.surfaceContainer,
+              borderColor: colors.outlineVariant,
+            },
           ]}
         >
           <View style={styles.recipientLeft}>
@@ -142,80 +218,203 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
               size={40}
               borderColor={colors.primary}
             />
+
             <View>
-              <Text style={[styles.recipientName, { color: colors.onSurface }]}>
+              <Text
+                style={[
+                  styles.recipientName,
+                  { color: colors.onSurface },
+                ]}
+              >
                 {emergencyContact.name}
               </Text>
+
               <Text
                 style={[
                   styles.recipientPhone,
-                  { color: colors.onSurfaceVariant, fontFamily: MONO_FONT },
+                  {
+                    color: colors.onSurfaceVariant,
+                    fontFamily: MONO_FONT,
+                  },
                 ]}
               >
                 {emergencyContact.phone}
               </Text>
             </View>
           </View>
-          <View style={[styles.draftPill, { backgroundColor: colors.surfaceContainerHigh }]}>
-            <Text style={[styles.draftPillText, { color: colors.primary }]}>SMS Draft</Text>
+
+          <View
+            style={[
+              styles.draftPill,
+              { backgroundColor: colors.surfaceContainerHigh },
+            ]}
+          >
+            <Text
+              style={[
+                styles.draftPillText,
+                { color: colors.primary },
+              ]}
+            >
+              SMS Draft
+            </Text>
           </View>
         </View>
 
-        {/* SMS Body Card */}
+        {/* SMS Preview */}
         <View
           style={[
             styles.smsCard,
-            { backgroundColor: colors.surfaceContainerLowest, borderColor: colors.error },
+            {
+              backgroundColor: colors.surfaceContainerLowest,
+              borderColor: colors.error,
+            },
           ]}
         >
-          <View style={[styles.smsHead, { borderBottomColor: colors.outlineVariant }]}>
+          <View
+            style={[
+              styles.smsHead,
+              { borderBottomColor: colors.outlineVariant },
+            ]}
+          >
             <View style={styles.smsTitleRow}>
-              <MaterialIcon name="sos" size={20} color={colors.error} />
-              <Text style={[styles.smsTitle, { color: colors.error }]}>
+              <MaterialIcon
+                name="sos"
+                size={20}
+                color={colors.error}
+              />
+
+              <Text
+                style={[
+                  styles.smsTitle,
+                  { color: colors.error },
+                ]}
+              >
                 SOS – Vehicle Breakdown
               </Text>
             </View>
+
             <Pressable
               onPress={handleCopySms}
-              style={[styles.copyBtn, { backgroundColor: colors.surfaceContainer }]}
+              style={[
+                styles.copyBtn,
+                { backgroundColor: colors.surfaceContainer },
+              ]}
             >
-              <Text style={[styles.copyText, { color: colors.primary }]}>
+              <Text
+                style={[
+                  styles.copyText,
+                  { color: colors.primary },
+                ]}
+              >
                 {copied ? 'Copied' : 'Copy'}
               </Text>
             </Pressable>
           </View>
 
           <View style={styles.smsBody}>
-            <Text style={[styles.smsLine, { color: colors.onSurface, fontFamily: MONO_FONT }]}>
+            <Text
+              style={[
+                styles.smsLine,
+                {
+                  color: colors.onSurface,
+                  fontFamily: MONO_FONT,
+                },
+              ]}
+            >
               Driver: {driver.name} ({driver.plateNumber})
             </Text>
-            <Text style={[styles.smsLine, { color: colors.gps, fontFamily: MONO_FONT }]}>
-              Last Reliable GPS: {formatCoord(telemetry.lastKnownGps.lat, telemetry.lastKnownGps.lng)}
+
+            <Text
+              style={[
+                styles.smsLine,
+                {
+                  color: colors.gps,
+                  fontFamily: MONO_FONT,
+                },
+              ]}
+            >
+              Last Reliable GPS:{' '}
+              {formatCoord(
+                telemetry.lastKnownGps.lat,
+                telemetry.lastKnownGps.lng
+              )}
             </Text>
-            <Text style={[styles.smsLine, { color: colors.deadReckoning, fontFamily: MONO_FONT }]}>
-              Est. Current Location: {formatCoord(estPos.lat, estPos.lng)}
+
+            <Text
+              style={[
+                styles.smsLine,
+                {
+                  color: colors.deadReckoning,
+                  fontFamily: MONO_FONT,
+                },
+              ]}
+            >
+              Est. Current Location:{' '}
+              {formatCoord(estPos.lat, estPos.lng)}
             </Text>
-            <Text style={[styles.smsLine, { color: colors.onSurface, fontFamily: MONO_FONT }]}>
+
+            <Text
+              style={[
+                styles.smsLine,
+                {
+                  color: colors.onSurface,
+                  fontFamily: MONO_FONT,
+                },
+              ]}
+            >
               Last GPS Fix Time: {telemetry.lastGpsFixTime}
             </Text>
-            {emergencyContact.includeUncertaintyRadius ? (
-              <Text style={[styles.smsLine, { color: colors.onSurface, fontFamily: MONO_FONT }]}>
-                Est. Uncertainty: {uncertaintyStr} ({isDr ? 'Dead Reckoning' : 'GNSS Lock'})
+
+            {emergencyContact.includeUncertaintyRadius && (
+              <Text
+                style={[
+                  styles.smsLine,
+                  {
+                    color: colors.onSurface,
+                    fontFamily: MONO_FONT,
+                  },
+                ]}
+              >
+                Est. Uncertainty: {uncertaintyStr} (
+                {isDr ? 'Dead Reckoning' : 'GNSS Lock'})
               </Text>
-            ) : null}
-            <Text style={[styles.smsLine, { color: colors.onSurface, fontFamily: MONO_FONT }]}>
-              Direction of Travel: {formatCompass(telemetry.headingDeg)}
+            )}
+
+            <Text
+              style={[
+                styles.smsLine,
+                {
+                  color: colors.onSurface,
+                  fontFamily: MONO_FONT,
+                },
+              ]}
+            >
+              Direction of Travel:{' '}
+              {formatCompass(telemetry.headingDeg)}
             </Text>
+
             {note.trim() ? (
-              <Text style={[styles.smsLine, { color: colors.tertiary, fontFamily: MONO_FONT }]}>
+              <Text
+                style={[
+                  styles.smsLine,
+                  {
+                    color: colors.tertiary,
+                    fontFamily: MONO_FONT,
+                  },
+                ]}
+              >
                 Note: {note.trim()}
               </Text>
             ) : null}
+
             <Text
               style={[
                 styles.smsLine,
                 styles.urlLine,
-                { color: colors.primary, fontFamily: MONO_FONT },
+                {
+                  color: colors.primary,
+                  fontFamily: MONO_FONT,
+                },
               ]}
             >
               {mapsUrl}
@@ -223,11 +422,17 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
           </View>
         </View>
 
-        {/* Optional Driver Note */}
+        {/* Optional Note */}
         <View style={styles.inputGroup}>
-          <Text style={[styles.inputLabel, { color: colors.onSurfaceVariant }]}>
+          <Text
+            style={[
+              styles.inputLabel,
+              { color: colors.onSurfaceVariant },
+            ]}
+          >
             Optional Breakdown Note
           </Text>
+
           <TextInput
             value={note}
             onChangeText={setNote}
@@ -244,31 +449,59 @@ export const EmergencyMessagePreviewScreen: React.FC = () => {
           />
         </View>
 
-        {/* Transparency Notice */}
+        {/* Notice */}
         <View
           style={[
             styles.noticeBox,
-            { backgroundColor: colors.surfaceContainer, borderColor: colors.outlineVariant },
+            {
+              backgroundColor: colors.surfaceContainer,
+              borderColor: colors.outlineVariant,
+            },
           ]}
         >
-          <MaterialIcon name="info" size={20} color={colors.primary} />
-          <Text style={[styles.noticeText, { color: colors.onSurfaceVariant }]}>
-            MAPTRIX does not send SMS automatically. Tapping below opens your device Messages
-            composer with this text pre-filled so you can confirm sending.
+          <MaterialIcon
+            name="info"
+            size={20}
+            color={colors.primary}
+          />
+
+          <Text
+            style={[
+              styles.noticeText,
+              { color: colors.onSurfaceVariant },
+            ]}
+          >
+            MAPTRIX does not send SMS automatically. Tapping
+            below opens your device Messages composer with this
+            text pre-filled so you can confirm sending.
           </Text>
         </View>
 
-        {/* Send Action */}
+        {/* Send Button */}
         <Pressable
+          disabled={sending}
           onPress={handleSendSos}
           style={({ pressed }) => [
             styles.sendBtn,
-            { backgroundColor: colors.primaryContainer, opacity: pressed ? 0.9 : 1 },
+            {
+              backgroundColor: colors.primaryContainer,
+              opacity: pressed || sending ? 0.7 : 1,
+            },
           ]}
         >
-          <MaterialIcon name="sms" size={20} color={colors.onPrimaryContainer} />
-          <Text style={[styles.sendBtnText, { color: colors.onPrimaryContainer }]}>
-            Open SMS to Send
+          <MaterialIcon
+            name="sms"
+            size={20}
+            color={colors.onPrimaryContainer}
+          />
+
+          <Text
+            style={[
+              styles.sendBtnText,
+              { color: colors.onPrimaryContainer },
+            ]}
+          >
+            {sending ? 'Preparing SOS...' : 'Open SMS to Send'}
           </Text>
         </Pressable>
       </ScrollView>
